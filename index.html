@@ -178,6 +178,28 @@ footer{border-top:1px solid var(--line);padding:18px max(4vw,16px);text-align:ce
     <p>New to biathlon? Start with the <a href="/biathlon-rules/">rules for beginners</a>, then see <a href="/biathlon-shooting/">how small the targets are</a>.</p>
   </div>
 </section>
+<style>
+.learnsec{max-width:1100px;margin:auto;padding:0 max(4vw,16px) clamp(28px,4vw,56px)}
+.learnsec h2{font-size:32px;line-height:1.05;margin:0 0 6px}
+.learnsec>p{margin:0 0 16px;color:var(--mut)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.cards a{display:flex;flex-direction:column;gap:6px;background:light-dark(#fff,#12201b);border:1px solid var(--line);border-top:4px solid var(--bib);border-radius:14px;padding:16px 18px;text-decoration:none}
+.cards h3{font:800 22px/1.1 "Barlow Condensed",sans-serif;margin:0}
+.cards p{margin:0;color:var(--mut);font-size:15px}
+.cards span{margin-top:auto;font-weight:600;font-size:15px}
+.cards a:hover span,.cards a:focus-visible span{text-decoration:underline}
+.cards a:focus-visible{outline:3px solid var(--bib);outline-offset:2px}
+@media(max-width:800px){.cards{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="learnsec">
+  <h2>Learn biathlon</h2>
+  <p>New to the sport, or watching the World Cup and wondering what just happened? Start here.</p>
+  <div class="cards">
+    <a href="/biathlon-rules/"><h3>Biathlon rules for beginners</h3><p>Athletes ski, then stop to shoot five targets lying down or standing. Every miss costs time. The fastest total wins. Here is how each race format works.</p><span>Read the rules →</span></a>
+    <a href="/penalty-loop/"><h3>The penalty loop explained</h3><p>In most races, every miss means an extra 150 metre lap before rejoining the race. Why one miss can drop a leader out of the medals.</p><span>How the loop works →</span></a>
+    <a href="/biathlon-shooting/"><h3>Shooting distance and target size</h3><p>The targets sit 50 metres away. Prone, the hit zone is barely bigger than a golf ball. See both targets drawn to scale.</p><span>See the targets →</span></a>
+  </div>
+</section>
 <footer><nav class="learn" aria-label="Learn biathlon"><a href="/biathlon-rules/">Biathlon rules</a><a href="/penalty-loop/">Penalty loop</a><a href="/biathlon-shooting/">Shooting and targets</a><a href="/schedule/">Race schedule</a></nav>© 2026 biathlon.ai · Fan-made game. Not affiliated with the IBU. · <a href="mailto:hello@webulous.ch">hello@webulous.ch</a> · No cookies. Anonymous visit stats by <a href="https://www.goatcounter.com">GoatCounter</a>.</footer>
 
 <script>
