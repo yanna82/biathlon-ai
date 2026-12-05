@@ -3,26 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Biathlon daily shooting game | biathlon.ai</title>
-<meta name="description" content="A free daily biathlon shooting game. Prone and standing, five targets each, the same wind for every player. Play in your browser and share your result.">
-<meta property="og:title" content="biathlon.ai: the daily biathlon shooting game">
-<meta property="og:description" content="Prone and standing, five targets, same wind for everyone. One race a day.">
+<title>Biathlon game online: ski and shoot, one race a day | biathlon.ai</title>
+<meta name="description" content="A free daily biathlon game you play in your browser. Ski hard, then shoot prone and standing with your pulse in your sights. Same wind for everyone. Share your time.">
+<link rel="canonical" href="https://biathlon.ai/">
+<meta property="og:title" content="biathlon.ai: the daily biathlon game">
+<meta property="og:description" content="Ski, shoot prone and standing, beat the penalty loop. Same wind for everyone. One race a day.">
 <meta property="og:url" content="https://biathlon.ai/">
 <meta name="theme-color" content="#0e3a2c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap">
 <style>
 /* VOICE: crisp race-day broadcast, cold air, quick to read.
-   IDEA: the biathlon shooting range: target plate, ring sight, wind flags, leader's yellow bib.
-   PICTURE: the scope itself, large, wandering with your pulse.
+   IDEA: a biathlon race: the ski track, the shooting range, the target plate, the leader's yellow bib.
+   PICTURE: one round viewport that shows the track while you ski and the sight while you shoot.
    COLOUR and TYPE: snow white, pine green, bib yellow; Barlow Condensed like a race bib.
-   LAYOUT: modest title, then the range panel; how-to and about below. */
+   LAYOUT: modest title, then the race panel; how to play below. */
 :root{color-scheme:light dark;--bg:light-dark(#f3f6f9,#0b1512);--ink:light-dark(#10201b,#e8efec);--mut:light-dark(#4d5f58,#9fb3ab);--pine:#0e3a2c;--pine2:#15503d;--snow:#f4f8fb;--bib:#ffd400;--line:light-dark(#d6e0e6,#22332d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
-h1,h2,.cond{font-family:"Barlow Condensed",Barlow,sans-serif;letter-spacing:.01em}
-button,select{font:inherit}
+h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;letter-spacing:.01em}
+button{font:inherit}
+a{color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -30,26 +32,23 @@ button,select{font:inherit}
 
 <style>
 .top{display:flex;align-items:center;gap:8px;padding:14px max(4vw,16px);max-width:1100px;margin:auto}
-.logo{font:800 26px/1 "Barlow Condensed",sans-serif;display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none}
+.logo{font:800 26px/1 "Barlow Condensed",sans-serif;display:flex;align-items:center;gap:8px;text-decoration:none}
 .logo i{width:22px;height:22px;border-radius:50%;background:#111;box-shadow:0 0 0 4px var(--snow),0 0 0 5px var(--line)}
 .top .sp{flex:1}
-.top select,.top button{height:44px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:0 12px;cursor:pointer}
+.top nav a,.top button{display:inline-flex;white-space:nowrap;align-items:center;height:44px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:0 12px;cursor:pointer;text-decoration:none}
 .intro{max-width:1100px;margin:auto;padding:0 max(4vw,16px) 12px}
-.intro h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:4px 0 6px;text-wrap:balance}
+.intro h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:4px 0 6px;text-wrap:balance}
 .intro p{margin:0;color:var(--mut);max-width:62ch}
 </style>
 <header class="top">
   <a class="logo" href="/"><i aria-hidden="true"></i>biathlon.ai</a>
   <span class="sp"></span>
-  <button id="snd" aria-pressed="true"></button>
-  <select id="lang" aria-label="Language">
-    <option value="en">English</option><option value="fr">Français</option><option value="de">Deutsch</option>
-    <option value="it">Italiano</option><option value="no">Norsk</option><option value="cs">Čeština</option>
-  </select>
+  <nav><a href="/schedule/">Race schedule</a></nav>
+  <button id="snd" aria-pressed="true">Sound: on</button>
 </header>
 <section class="intro">
-  <h1 id="h1">Daily biathlon shooting</h1>
-  <p id="tag"></p>
+  <h1>Daily biathlon game: ski, then shoot</h1>
+  <p>Push hard on the skis and your pulse climbs. Shoot calm and you lose time. Same wind for everyone, one race a day.</p>
 </section>
 
 <style>
@@ -63,14 +62,17 @@ button,select{font:inherit}
 .hud .stg b{color:var(--bib)}
 .beat{display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff5a5a;margin-left:6px;vertical-align:middle;animation:beat var(--p,.4s) infinite}
 @keyframes beat{0%,60%,100%{transform:scale(.7)}20%{transform:scale(1.25)}}
-.wa{display:inline-block;transition:transform .3s}
 .stage{position:relative;display:grid;place-items:center}
-#scope{width:min(100%,440px,56vh);aspect-ratio:1;display:block;border-radius:50%;touch-action:manipulation;cursor:crosshair;background:#0a1f18;box-shadow:0 0 0 6px #0a1f18,0 0 0 8px #ffffff22}
+#scope{width:min(100%,440px,54vh);aspect-ratio:1;display:block;border-radius:50%;touch-action:manipulation;cursor:crosshair;background:#0a1f18;box-shadow:0 0 0 6px #0a1f18,0 0 0 8px #ffffff22;user-select:none;-webkit-user-select:none}
 .plate{display:flex;gap:clamp(8px,2vw,14px);justify-content:center;background:var(--snow);border-radius:12px;padding:12px 16px;margin:16px auto 4px;width:max-content;max-width:100%}
 .plate span{width:clamp(28px,7vw,40px);aspect-ratio:1;border-radius:50%;background:#111;transition:background .15s,box-shadow .15s}
 .plate span.hit{background:#fff;box-shadow:inset 0 0 0 3px #cfd8de}
 .plate span.cur{box-shadow:0 0 0 3px var(--bib)}
-.hint{position:relative;text-align:center;font-size:14px;opacity:.85;margin:8px auto 0;max-width:46ch}
+.poles{position:relative;display:none;gap:12px;justify-content:center;margin:16px auto 4px;max-width:440px}
+.poles button{flex:1;min-height:64px;border-radius:14px;border:0;background:#ffffff1f;color:#fff;font:800 22px/1 "Barlow Condensed",sans-serif;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.poles button.on{background:var(--bib);color:#111}
+.ski .poles{display:flex}.ski .plate{display:none}
+.hint{position:relative;text-align:center;font-size:14px;opacity:.85;margin:8px auto 0;max-width:48ch}
 .ov{position:absolute;inset:0;display:grid;place-items:center;background:#0e3a2ce6;border-radius:22px;padding:20px;text-align:center;z-index:2}
 .ov[hidden]{display:none}
 .card{max-width:420px;width:100%}
@@ -79,26 +81,27 @@ button,select{font:inherit}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:12px;border:0;cursor:pointer;font:800 20px/1 "Barlow Condensed",sans-serif;letter-spacing:.02em}
 .btn.y{background:var(--bib);color:#111}
 .btn.g{background:#ffffff1f;color:#fff;border:1px solid #ffffff40}
-.btn:focus-visible,.top button:focus-visible,select:focus-visible{outline:3px solid var(--bib);outline-offset:2px}
+.btn:focus-visible,.top button:focus-visible,.top a:focus-visible,.poles button:focus-visible{outline:3px solid var(--bib);outline-offset:2px}
 .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
 .res{display:grid;grid-template-columns:auto auto;gap:4px 18px;justify-content:center;text-align:left;margin:12px 0;font-size:17px}
 .res span:nth-child(even){text-align:right;font-weight:600;white-space:nowrap}
 .res .tot{font:800 26px "Barlow Condensed",sans-serif;color:var(--bib)}
 .dots{font-size:22px;letter-spacing:2px;line-height:1.3}
 .small{font-size:14px;opacity:.8}
-@media(max-width:600px){.logo{font-size:22px}.top select,.top button{padding:0 8px;font-size:14px}.intro h1{font-size:30px}.hud{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{border-radius:16px}.ov{border-radius:16px}}
+@media(max-width:600px){.logo{font-size:22px}.top nav a,.top button{padding:0 8px;font-size:14px}.hud{grid-template-columns:repeat(2,minmax(0,1fr))}.panel,.ov{border-radius:16px}}
 </style>
 <main class="range">
   <div class="panel" id="panel">
     <div class="hud">
-      <div class="stg"><small id="l-stage"></small><b id="v-stage">–</b></div>
-      <div><small id="l-time"></small><b id="v-time">0.0</b></div>
-      <div><small id="l-hr"></small><b><span id="v-hr">–</span><span class="beat" id="beat"></span></b></div>
-      <div><small id="l-wind"></small><b><span class="wa" id="v-wa">→</span> <span id="v-wind">–</span></b></div>
+      <div class="stg"><small>Stage</small><b id="v-stage">–</b></div>
+      <div><small>Time</small><b id="v-time">0.0</b></div>
+      <div><small>Pulse</small><b><span id="v-hr">–</span><span class="beat" id="beat"></span></b></div>
+      <div><small id="l-4">Wind</small><b id="v-4">–</b></div>
     </div>
-    <div class="stage"><canvas id="scope" aria-label="Rifle sight"></canvas></div>
+    <div class="stage"><canvas id="scope" aria-label="Race view"></canvas></div>
     <div class="plate" id="plate" aria-label="Targets"></div>
-    <p class="hint" id="hint"></p>
+    <div class="poles"><button id="pl" aria-label="Push left pole">◀ Left</button><button id="pr" aria-label="Push right pole">Right ▶</button></div>
+    <p class="hint" id="hint">Ski: tap Left and Right in turn, or use the arrow keys. Shoot: tap the sight or press Space.</p>
     <svg class="pines" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true">
       <defs><path id="pn" d="M0 0l-22 46h12l-18 34h14l-16 30h60l-16-30h14l-18-34h12z" fill="#062a1f"/></defs>
       <use href="#pn" x="40" y="10"/><use href="#pn" x="110" y="30"/><use href="#pn" x="880" y="6"/><use href="#pn" x="950" y="26"/><use href="#pn" x="820" y="40"/><use href="#pn" x="170" y="44"/>
@@ -116,169 +119,201 @@ footer{border-top:1px solid var(--line);padding:18px max(4vw,16px);text-align:ce
 @media(max-width:700px){.info{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="info">
-  <div><h2 id="howTitle"></h2><ol><li id="how1"></li><li id="how2"></li><li id="how3"></li></ol><p id="score" style="margin-top:12px"></p></div>
-  <div><h2 id="aboutTitle"></h2><p id="about"></p></div>
+  <div>
+    <h2>How to play</h2>
+    <ol>
+      <li><b>Ski.</b> Tap Left and Right in turn to push with your poles. Alternate for speed. Faster skiing raises your pulse.</li>
+      <li><b>Shoot prone.</b> Five targets. Your sight sways with your pulse and breathing. Tap or press Space when the ring sits on the black target.</li>
+      <li><b>Watch the wind flag.</b> The shot drifts with the wind, so aim a little upwind.</li>
+      <li><b>Ski again, shoot standing, ski to the finish.</b> Standing sways more, but the target is bigger.</li>
+    </ol>
+    <p style="margin-top:12px">Your total is ski time plus range time plus 20 seconds for every miss, like a penalty loop. Waiting at the range lowers your pulse but costs time.</p>
+  </div>
+  <div>
+    <h2>About</h2>
+    <p>biathlon.ai is a free daily game for biathlon fans. A new race appears every day at midnight, with the same wind for every player, so you can compare times with friends.</p>
+    <p>Watching the World Cup? See the <a href="/schedule/">2026/27 race schedule</a> and play between races.</p>
+  </div>
 </section>
-<footer>© 2026 biathlon.ai · <span id="disc"></span> · <a href="mailto:hello@webulous.ch" style="color:inherit">hello@webulous.ch</a></footer>
+<footer>© 2026 biathlon.ai · Fan-made game. Not affiliated with the IBU. · <a href="mailto:hello@webulous.ch">hello@webulous.ch</a></footer>
 
 <script>
 {
-const L={
-en:{h1:"Daily biathlon shooting",tag:"A daily biathlon shooting challenge. Same wind for everyone. One race a day.",daily:"Today's race #{n}",play:"Start race",practice:"Practice",again:"Practice again",prone:"Prone",standing:"Standing",stage:"Stage",time:"Time",wind:"Wind",hr:"Pulse",tapHint:"Tap or press Space to fire. Waiting lowers your pulse, but the clock is running.",loop:"Skiing to the standing range…",clean:"Clean shooting!",misses:"Misses: {n}",rangeTime:"Range time",penalty:"Penalty loops",total:"Total",share:"Share result",copied:"Copied!",next:"Next race in",done:"You've raced today. Practice as much as you like.",streak:"Day streak",sound:"Sound",on:"on",off:"off",howTitle:"How to play",how1:"Each race has two shooting stages, prone then standing, with five targets each.",how2:"Your sight sways with your pulse and breathing. Tap or press Space when the ring is centred on the black target.",how3:"Watch the wind flag. The shot drifts with the wind, so aim a little upwind.",score:"Your total is range time plus 20 seconds for every miss, like a penalty loop. Waiting lowers your pulse but costs time.",aboutTitle:"About",about:"biathlon.ai is a free daily game for biathlon fans. A new race appears every day at midnight, with the same wind and conditions for every player, so you can compare results with friends.",disc:"Fan-made game. Not affiliated with the IBU.",practiceRun:"Practice run"},
-fr:{h1:"Le tir de biathlon du jour",tag:"Un défi de tir de biathlon chaque jour. Le même vent pour tous. Une course par jour.",daily:"Course du jour n°{n}",play:"Lancer la course",practice:"Entraînement",again:"Encore un entraînement",prone:"Couché",standing:"Debout",stage:"Tir",time:"Temps",wind:"Vent",hr:"Pouls",tapHint:"Touchez l'écran ou appuyez sur Espace pour tirer. Attendre fait baisser le pouls, mais le chrono tourne.",loop:"Sur les skis vers le tir debout…",clean:"Sans faute !",misses:"Fautes : {n}",rangeTime:"Temps au tir",penalty:"Tours de pénalité",total:"Total",share:"Partager",copied:"Copié !",next:"Prochaine course dans",done:"Vous avez couru aujourd'hui. Entraînez-vous autant que vous voulez.",streak:"Jours de suite",sound:"Son",on:"activé",off:"coupé",howTitle:"Comment jouer",how1:"Chaque course compte deux tirs, couché puis debout, avec cinq cibles chacun.",how2:"Votre visée bouge avec votre pouls et votre respiration. Touchez l'écran ou appuyez sur Espace quand l'anneau est centré sur la cible noire.",how3:"Regardez le fanion. La balle dérive avec le vent : visez un peu contre le vent.",score:"Votre total est le temps au tir plus 20 secondes par faute, comme un tour de pénalité. Attendre fait baisser le pouls mais coûte du temps.",aboutTitle:"À propos",about:"biathlon.ai est un jeu quotidien gratuit pour les fans de biathlon. Une nouvelle course apparaît chaque jour à minuit, avec le même vent pour tous, pour comparer vos résultats entre amis.",disc:"Jeu créé par des fans. Sans lien avec l'IBU.",practiceRun:"Entraînement"},
-de:{h1:"Biathlon-Schießen des Tages",tag:"Die tägliche Biathlon-Schießchallenge. Gleicher Wind für alle. Ein Rennen pro Tag.",daily:"Rennen des Tages Nr. {n}",play:"Rennen starten",practice:"Training",again:"Noch ein Training",prone:"Liegend",standing:"Stehend",stage:"Schießen",time:"Zeit",wind:"Wind",hr:"Puls",tapHint:"Tippen oder Leertaste drücken zum Schießen. Warten senkt den Puls, aber die Uhr läuft.",loop:"Auf Ski zum Stehendschießen…",clean:"Fehlerfrei!",misses:"Fehler: {n}",rangeTime:"Schießzeit",penalty:"Strafrunden",total:"Gesamt",share:"Ergebnis teilen",copied:"Kopiert!",next:"Nächstes Rennen in",done:"Du bist heute schon gelaufen. Trainiere, so viel du willst.",streak:"Tage in Folge",sound:"Ton",on:"an",off:"aus",howTitle:"So geht's",how1:"Jedes Rennen hat zwei Schießeinlagen, liegend und stehend, mit je fünf Scheiben.",how2:"Dein Visier schwankt mit Puls und Atmung. Tippe oder drücke die Leertaste, wenn der Ring mittig auf der schwarzen Scheibe sitzt.",how3:"Achte auf die Windfahne. Der Schuss driftet mit dem Wind, also halte leicht gegen den Wind.",score:"Deine Gesamtzeit ist die Schießzeit plus 20 Sekunden pro Fehler, wie eine Strafrunde. Warten senkt den Puls, kostet aber Zeit.",aboutTitle:"Über das Spiel",about:"biathlon.ai ist ein kostenloses tägliches Spiel für Biathlon-Fans. Jeden Tag um Mitternacht gibt es ein neues Rennen mit demselben Wind für alle, damit du dein Ergebnis mit Freunden vergleichen kannst.",disc:"Ein Fan-Spiel. Nicht mit der IBU verbunden.",practiceRun:"Training"},
-it:{h1:"Il tiro del biathlon di oggi",tag:"La sfida di tiro del biathlon, ogni giorno. Stesso vento per tutti. Una gara al giorno.",daily:"Gara del giorno n. {n}",play:"Inizia la gara",practice:"Allenamento",again:"Altro allenamento",prone:"A terra",standing:"In piedi",stage:"Serie",time:"Tempo",wind:"Vento",hr:"Battito",tapHint:"Tocca o premi Spazio per sparare. Aspettare abbassa il battito, ma il cronometro corre.",loop:"Sugli sci verso il tiro in piedi…",clean:"Zero errori!",misses:"Errori: {n}",rangeTime:"Tempo al poligono",penalty:"Giri di penalità",total:"Totale",share:"Condividi",copied:"Copiato!",next:"Prossima gara tra",done:"Hai già gareggiato oggi. Allenati quanto vuoi.",streak:"Giorni di fila",sound:"Audio",on:"sì",off:"no",howTitle:"Come si gioca",how1:"Ogni gara ha due serie di tiro, a terra e in piedi, con cinque bersagli ciascuna.",how2:"Il mirino oscilla con il battito e il respiro. Tocca o premi Spazio quando l'anello è centrato sul bersaglio nero.",how3:"Guarda la bandierina. Il colpo devia con il vento, quindi mira un po' controvento.",score:"Il totale è il tempo al poligono più 20 secondi per ogni errore, come un giro di penalità. Aspettare abbassa il battito ma costa tempo.",aboutTitle:"Informazioni",about:"biathlon.ai è un gioco quotidiano gratuito per i fan del biathlon. Ogni giorno a mezzanotte arriva una nuova gara, con lo stesso vento per tutti, così puoi confrontare i risultati con gli amici.",disc:"Gioco creato da fan. Non affiliato all'IBU.",practiceRun:"Allenamento"},
-no:{h1:"Dagens skiskyting",tag:"Daglig skiskytingsutfordring. Samme vind for alle. Ett løp om dagen.",daily:"Dagens løp nr. {n}",play:"Start løpet",practice:"Trening",again:"Tren igjen",prone:"Liggende",standing:"Stående",stage:"Skyting",time:"Tid",wind:"Vind",hr:"Puls",tapHint:"Trykk eller bruk mellomrom for å skyte. Å vente senker pulsen, men klokka går.",loop:"På ski til stående skyting…",clean:"Fullt hus!",misses:"Bom: {n}",rangeTime:"Skytetid",penalty:"Strafferunder",total:"Totalt",share:"Del resultatet",copied:"Kopiert!",next:"Neste løp om",done:"Du har gått dagens løp. Tren så mye du vil.",streak:"Dager på rad",sound:"Lyd",on:"på",off:"av",howTitle:"Slik spiller du",how1:"Hvert løp har to skytinger, liggende og stående, med fem blinker hver.",how2:"Siktet beveger seg med puls og pust. Trykk eller bruk mellomrom når ringen er midt på den svarte blinken.",how3:"Følg med på vimpelen. Skuddet driver med vinden, så sikt litt mot vinden.",score:"Totaltiden er skytetiden pluss 20 sekunder per bom, som en strafferunde. Å vente senker pulsen, men koster tid.",aboutTitle:"Om spillet",about:"biathlon.ai er et gratis daglig spill for skiskytterfans. Hver dag ved midnatt kommer et nytt løp, med samme vind for alle, så du kan sammenligne med venner.",disc:"Et fanlaget spill. Ikke tilknyttet IBU.",practiceRun:"Trening"},
-cs:{h1:"Dnešní biatlonová střelba",tag:"Denní biatlonová střelecká výzva. Stejný vítr pro všechny. Jeden závod denně.",daily:"Dnešní závod č. {n}",play:"Spustit závod",practice:"Trénink",again:"Další trénink",prone:"Vleže",standing:"Vstoje",stage:"Střelba",time:"Čas",wind:"Vítr",hr:"Tep",tapHint:"Klepněte nebo stiskněte mezerník pro výstřel. Čekání sníží tep, ale čas běží.",loop:"Na lyžích ke střelbě vstoje…",clean:"Čistá střelba!",misses:"Chyby: {n}",rangeTime:"Čas na střelnici",penalty:"Trestná kola",total:"Celkem",share:"Sdílet výsledek",copied:"Zkopírováno!",next:"Další závod za",done:"Dnes už jste závodili. Trénujte, kolik chcete.",streak:"Dní v řadě",sound:"Zvuk",on:"zap.",off:"vyp.",howTitle:"Jak hrát",how1:"Každý závod má dvě střelby, vleže a vstoje, po pěti terčích.",how2:"Mířidla se hýbou s tepem a dechem. Klepněte nebo stiskněte mezerník, když je kroužek uprostřed černého terče.",how3:"Sledujte praporek. Střela se stáčí s větrem, proto miřte trochu proti větru.",score:"Celkový čas je čas na střelnici plus 20 sekund za každou chybu, jako trestné kolo. Čekání sníží tep, ale stojí čas.",aboutTitle:"O hře",about:"biathlon.ai je bezplatná denní hra pro fanoušky biatlonu. Každý den o půlnoci přibude nový závod se stejným větrem pro všechny, takže můžete porovnat výsledky s přáteli.",disc:"Fanouškovská hra. Bez vazby na IBU.",practiceRun:"Trénink"}
-};
-const PEN=20, LAUNCH=Date.UTC(2026,11,4);
+const PEN=20, LAUNCH=Date.UTC(2026,11,4), LEG=[60,70,50], NAMES=['Ski','Prone','Ski','Standing','Ski'];
 const $=id=>document.getElementById(id);
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let lang=store.get('bai:lang')||(navigator.language||'en').slice(0,2).toLowerCase();
-if(lang==='nb'||lang==='nn')lang='no';
-if(!L[lang])lang='en';
 let sound=store.get('bai:snd')!==false;
-const t=(k,n)=>(L[lang][k]||L.en[k]).replace('{n}',n);
-
-function today(){const d=new Date();const y=d.getFullYear(),m=d.getMonth(),dd=d.getDate();return{key:`${y}-${String(m+1).padStart(2,'0')}-${String(dd).padStart(2,'0')}`,seed:y*10000+(m+1)*100+dd,num:Math.floor((Date.UTC(y,m,dd)-LAUNCH)/864e5)+1}}
+const dkey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function today(){const d=new Date(),y=d.getFullYear(),m=d.getMonth(),dd=d.getDate();return{key:dkey(d),seed:y*10000+(m+1)*100+dd,num:Math.floor((Date.UTC(y,m,dd)-LAUNCH)/864e5)+1}}
 function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let x=Math.imul(a^a>>>15,1|a);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}}
 const fmt=s=>{const m=Math.floor(s/60),r=s-m*60;return m?`${m}:${r.toFixed(1).padStart(4,'0')}`:r.toFixed(1)};
 
 /* ---------- audio ---------- */
 let ac=null;
-function beep(hit){if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const n=ac.currentTime;
+function tone(kind){if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const n=ac.currentTime;
+  if(kind==='push'){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(220,n);o.frequency.exponentialRampToValueAtTime(90,n+.08);g.gain.setValueAtTime(.12,n);g.gain.exponentialRampToValueAtTime(.001,n+.1);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+.12);return}
   const b=ac.createBuffer(1,ac.sampleRate*.08,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);
   const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=.5;s.connect(g).connect(ac.destination);s.start(n);
-  if(hit){const o=ac.createOscillator(),og=ac.createGain();o.frequency.value=1900;og.gain.setValueAtTime(.18,n+.06);og.gain.exponentialRampToValueAtTime(.001,n+.45);o.connect(og).connect(ac.destination);o.start(n+.06);o.stop(n+.5)}
+  if(kind==='hit'){const o=ac.createOscillator(),og=ac.createGain();o.frequency.value=1900;og.gain.setValueAtTime(.18,n+.06);og.gain.exponentialRampToValueAtTime(.001,n+.45);o.connect(og).connect(ac.destination);o.start(n+.06);o.stop(n+.5)}
 }catch(e){}}
 
-/* ---------- game state ---------- */
-const cv=$('scope'),cx=cv.getContext('2d');
+/* ---------- state ---------- */
+const cv=$('scope'),cx=cv.getContext('2d'),panel=$('panel');
 let S=0;function size(){const r=cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);S=r.width;cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.width*dpr);cx.setTransform(dpr,0,0,dpr,0,0)}
 const ro=new ResizeObserver(()=>{size();draw(performance.now())});ro.observe(cv);
 
-let G=null; // current game
+let G=null;
 function newGame(daily){
   const d=today(),R=rng(daily?d.seed:Math.floor(Math.random()*1e9));
-  const mk=(pr)=>({prone:pr,w:(R()*2-1)*(pr?4.5:5.5),gp:R()*6.28,ph:[R()*6.28,R()*6.28,R()*6.28,R()*6.28],fr:[.35+R()*.25,.7+R()*.3,.4+R()*.25,.8+R()*.3],hr0:pr?158+R()*10:170+R()*10,rest:pr?106:116,shots:[],t0:0,time:0});
-  return{daily,day:d,stages:[mk(true),mk(false)],si:0,phase:'idle',last:0,marks:[]};
+  const mk=pr=>({prone:pr,w:(R()*2-1)*(pr?4.5:5.5),gp:R()*6.28,ph:[R()*6.28,R()*6.28,R()*6.28,R()*6.28],fr:[.35+R()*.25,.7+R()*.3,.4+R()*.25,.8+R()*.3],rest:pr?100:110,hr0:150,shots:[],t0:0,time:0});
+  return{daily,day:d,stages:[mk(true),mk(false)],seg:-1,phase:'idle',hr:92,last:0,marks:[],ski:[0,0,0],leg:null,lastT:0};
 }
-function st(){return G.stages[G.si]}
+const st=()=>G.stages[G.seg<=1?0:1];
 function hrAt(s,el){return s.rest+(s.hr0-s.rest)*Math.exp(-el/6.5)}
 function windAt(s,el){return s.w+Math.sin(el*.6+s.gp)*.7}
 function swayAt(s,el,D){
-  const hr=hrAt(s,el),f=(hr-60)/100,amp=D*(s.prone?.9:1.4)*f,p=s.ph,q=s.fr,T=2*Math.PI;
-  const beat=Math.sin(el*T*hr/60)*D*.05;
+  const hr=hrAt(s,el),f=(hr-60)/100,amp=D*(s.prone?.9:1.4)*f,p=s.ph,q=s.fr,T=2*Math.PI,beat=Math.sin(el*T*hr/60)*D*.05;
   return{x:amp*(.62*Math.sin(T*q[0]*el+p[0])+.38*Math.sin(T*q[1]*el+p[1])),y:amp*(.5*Math.sin(T*q[2]*el+p[2])+.25*Math.sin(T*q[3]*el+p[3]))+D*.35*f*Math.sin(T*.25*el)+beat,hr};
 }
 
-/* ---------- drawing ---------- */
-function draw(now){
-  if(!S)return;const c=S/2,D=S*.15;cx.clearRect(0,0,S,S);
-  cx.save();cx.beginPath();cx.arc(c,c,c,0,7);cx.clip();
-  const g=cx.createLinearGradient(0,0,0,S);g.addColorStop(0,'#dfe9f0');g.addColorStop(.62,'#eef3f6');g.addColorStop(.63,'#fbfdff');g.addColorStop(1,'#e6edf2');cx.fillStyle=g;cx.fillRect(0,0,S,S);
-  // target plate
-  cx.fillStyle='#fff';cx.strokeStyle='#c9d3da';cx.lineWidth=2;cx.beginPath();cx.arc(c,c,D*2.1,0,7);cx.fill();cx.stroke();
-  let s=G?st():null,el=0,live=G&&G.phase==='stage';
-  if(live)el=(now-s.t0)/1000;
-  const prone=s?s.prone:true;
-  cx.fillStyle='#111';cx.beginPath();cx.arc(c,c,D,0,7);cx.fill();
-  if(prone){cx.strokeStyle='#ffffff40';cx.lineWidth=1.5;cx.beginPath();cx.arc(c,c,D*.6,0,7);cx.stroke()}
-  // wind flag
-  const w=s?windAt(s,el):0,fl=Math.min(1,Math.abs(w)/6),dir=Math.sign(w)||1;
-  cx.strokeStyle='#59656c';cx.lineWidth=2;cx.beginPath();cx.moveTo(c-D*2.3,S*.2);cx.lineTo(c-D*2.3,S*.4);cx.stroke();
-  cx.fillStyle='#e8442e';cx.beginPath();const fx=c-D*2.3,fy=S*.2,len=D*(.35+fl*1.1),wav=Math.sin(now/180)*D*.06*(.3+fl);
-  cx.moveTo(fx,fy);cx.quadraticCurveTo(fx+dir*len*.5,fy+wav,fx+dir*len,fy+D*.12+wav*.5);cx.lineTo(fx,fy+D*.42-D*.25*fl);cx.closePath();cx.fill();
-  // shot marks
-  G&&G.marks.forEach(m=>{const a=Math.max(0,1-(now-m.t)/700);if(a>0){cx.fillStyle=m.hit?`rgba(255,212,0,${a})`:`rgba(232,68,46,${a})`;cx.beginPath();cx.arc(c+m.x,c+m.y,D*.12,0,7);cx.fill()}});
-  // ring sight
-  let ox=0,oy=0;if(live){const sw=swayAt(s,el,D);ox=sw.x;oy=sw.y}
-  cx.strokeStyle='#0b0f0d';cx.lineWidth=D*.2;cx.beginPath();cx.arc(c+ox,c+oy,D*1.3,0,7);cx.stroke();
-  cx.lineWidth=1;cx.strokeStyle='#ffffff55';cx.beginPath();cx.arc(c+ox,c+oy,D*1.42,0,7);cx.stroke();
-  // vignette
-  const v=cx.createRadialGradient(c,c,c*.72,c,c,c);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(5,20,15,.55)');cx.fillStyle=v;cx.fillRect(0,0,S,S);
-  cx.restore();
+/* ---------- segments ---------- */
+function nextSeg(){
+  G.seg++;const now=performance.now();
+  if(G.seg>4){G.phase='done';finish();return}
+  if(G.seg%2===0){G.phase='ski';G.leg={i:G.seg/2,len:LEG[G.seg/2],d:0,v:0,side:0,t0:now,pushT:0};panel.classList.add('ski')}
+  else{const s=st();s.hr0=G.hr;s.t0=now;G.phase='stage';G.last=0;panel.classList.remove('ski')}
+  plate();
 }
-
-/* ---------- HUD ---------- */
-function plate(){const s=G?st():null;$('plate').innerHTML=[0,1,2,3,4].map(i=>{const sh=s&&s.shots[i];return`<span class="${sh&&sh.hit?'hit':''} ${s&&G.phase==='stage'&&i===s.shots.length?'cur':''}"></span>`}).join('')}
-function hud(now){
-  if(!G||G.phase==='idle'){$('v-stage').textContent='–';$('v-time').textContent='0.0';$('v-hr').textContent='–';$('v-wind').textContent='–';$('beat').style.setProperty('--p','1s');return}
-  const s=st(),el=G.phase==='stage'?(now-s.t0)/1000:0,done=G.stages[0].time+(G.si?G.stages[1].time:0);
-  $('v-stage').textContent=t(s.prone?'prone':'standing');
-  $('v-time').textContent=fmt(G.phase==='stage'?done+el:done);
-  const hr=G.phase==='stage'?hrAt(s,el):s.hr0;$('v-hr').textContent=Math.round(hr);$('beat').style.setProperty('--p',(60/hr).toFixed(2)+'s');
-  const w=windAt(s,el);$('v-wind').textContent=Math.abs(w).toFixed(1)+' m/s';$('v-wa').style.transform=`rotate(${w<0?180:0}deg)`;
+function push(side){
+  if(!G||G.phase!=='ski')return;const L=G.leg,alt=side!==L.side,cap=1-L.v/10;
+  L.v=Math.max(0,L.v+(alt?1.6:.45)*cap);L.side=side;L.pushT=performance.now();tone('push');
+  $('pl').classList.toggle('on',side===-1);$('pr').classList.toggle('on',side===1);
 }
-
-/* ---------- loop & input ---------- */
-function frame(now){hud(now);draw(now);requestAnimationFrame(frame)}
-function startStage(){const s=st();s.t0=performance.now();G.phase='stage';G.last=0;plate()}
+function step(now){
+  const dt=Math.min(.05,(now-(G.lastT||now))/1000);G.lastT=now;
+  if(G.phase==='ski'){const L=G.leg;L.v=Math.max(0,L.v-L.v*.55*dt);L.d+=L.v*dt;
+    const target=88+L.v*10.5;G.hr+=(target-G.hr)*Math.min(1,dt/2.2);
+    if(L.d>=L.len){G.ski[L.i]=(now-L.t0)/1000;$('pl').classList.remove('on');$('pr').classList.remove('on');nextSeg()}}
+  else if(G.phase==='stage'){const s=st();G.hr=hrAt(s,(now-s.t0)/1000)}
+}
 function fire(){
   if(!G||G.phase!=='stage')return;const now=performance.now();if(now-G.last<420)return;G.last=now;
   const s=st(),el=(now-s.t0)/1000,D=S*.15,sw=swayAt(s,el,D);
   const gx=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283*v)};
   const x=sw.x+windAt(s,el)*.1*D+gx()*.06*D,y=sw.y+gx()*.06*D,hit=Math.hypot(x,y)<=(s.prone?.6:1)*D;
-  s.shots.push({hit});G.marks.push({x,y,hit,t:now});beep(hit);plate();
-  if(s.shots.length===5){s.time=el;
-    if(G.si===0){G.phase='transit';G.si=1;showOv(`<h2>${t('loop')}</h2>`);setTimeout(()=>{hideOv();startStage()},2200)}
-    else{G.phase='done';finish()}}
+  s.shots.push({hit});G.marks.push({x,y,hit,t:now});tone(hit?'hit':'miss');plate();
+  if(s.shots.length===5){s.time=el;G.hr=hrAt(s,el);setTimeout(nextSeg,450)}
 }
-cv.addEventListener('pointerdown',e=>{e.preventDefault();fire()});
-addEventListener('keydown',e=>{if((e.code==='Space'||e.code==='Enter')&&G&&G.phase==='stage'){e.preventDefault();fire()}});
 
-/* ---------- overlay screens ---------- */
+/* ---------- drawing ---------- */
+function drawSki(now,c){
+  const L=G.leg,dd=L.d*14;
+  const g=cx.createLinearGradient(0,0,0,S);g.addColorStop(0,'#bcd6e8');g.addColorStop(.55,'#e9f1f6');g.addColorStop(.56,'#fbfdff');g.addColorStop(1,'#e3ebf1');cx.fillStyle=g;cx.fillRect(0,0,S,S);
+  cx.fillStyle='#9fb6c7';cx.beginPath();cx.moveTo(0,S*.56);for(let x=0;x<=S;x+=S/8){const k=(x+dd*.15)/S;cx.lineTo(x,S*(.42-.08*Math.abs(Math.sin(k*5.1))-.05*Math.sin(k*11)))}cx.lineTo(S,S*.56);cx.fill();
+  for(let i=-1;i<9;i++){const x=((i*S/7-dd*.6)%(S*1.3)+S*1.3)%(S*1.3)-S*.15,y=S*.56,h=S*.12;cx.fillStyle='#1d4d3c';cx.beginPath();cx.moveTo(x,y-h);cx.lineTo(x-h*.35,y);cx.lineTo(x+h*.35,y);cx.fill()}
+  cx.strokeStyle='#c8d6df';cx.lineWidth=2;for(const o of[.74,.78]){cx.beginPath();cx.moveTo(0,S*o);cx.lineTo(S,S*o);cx.stroke()}
+  for(let m=0;m<=L.len;m+=10){const x=c+(m-L.d)*14;if(x<-20||x>S+20)continue;cx.fillStyle=m===L.len?'#e8442e':'#59656c';cx.fillRect(x-1,S*.62,2,S*.1);if(m%30===0||m===L.len){cx.fillStyle='#1b2a24';cx.font=`700 ${Math.round(S*.035)}px Barlow,sans-serif`;cx.textAlign='center';cx.fillText(m===L.len?(L.i===2?'FINISH':'RANGE'):`${m} m`,x,S*.6)}}
+  const ph=Math.min(1,(now-L.pushT)/300),sw=Math.sin(ph*Math.PI)*(L.side||1),u=S/100,x0=c-8*u,y0=S*.77;
+  const hip=[x0,y0-10*u],sh=[x0+5*u,y0-19*u],fa=[x0+6*u+7*u*sw,y0],fb=[x0-6*u-7*u*sw,y0];
+  cx.lineCap='round';cx.lineJoin='round';
+  cx.strokeStyle='#2a3b34';cx.lineWidth=1.2*u;for(const f of[fa,fb]){cx.beginPath();cx.moveTo(f[0]-9*u,f[1]+1.2*u);cx.lineTo(f[0]+11*u,f[1]+1.2*u);cx.stroke()}
+  cx.strokeStyle='#10201b';cx.lineWidth=2.2*u;for(const f of[fa,fb]){const k=[(hip[0]+f[0])/2+2*u,(hip[1]+f[1])/2];cx.beginPath();cx.moveTo(hip[0],hip[1]);cx.lineTo(k[0],k[1]);cx.lineTo(f[0],f[1]);cx.stroke()}
+  cx.strokeStyle='#3b2a1a';cx.lineWidth=1.4*u;cx.beginPath();cx.moveTo(sh[0]-4*u,sh[1]-2*u);cx.lineTo(hip[0]-3*u,hip[1]+1*u);cx.stroke();
+  cx.strokeStyle='#10201b';cx.lineWidth=3*u;cx.beginPath();cx.moveTo(hip[0],hip[1]);cx.lineTo(sh[0],sh[1]);cx.stroke();
+  cx.strokeStyle='#ffd400';cx.lineWidth=2.4*u;cx.beginPath();cx.moveTo(hip[0]+1.6*u,hip[1]-2.5*u);cx.lineTo(sh[0]-.6*u,sh[1]+3*u);cx.stroke();
+  cx.fillStyle='#10201b';cx.beginPath();cx.arc(sh[0]+2.4*u,sh[1]-3*u,2.6*u,0,7);cx.fill();
+  for(const k of[1,-1]){const hd=[sh[0]+(6+5*k*sw)*u,sh[1]+4*u],tip=[hd[0]-10*u-6*k*sw*u,y0+.5*u];
+    cx.strokeStyle='#10201b';cx.lineWidth=1.6*u;cx.beginPath();cx.moveTo(sh[0],sh[1]+1*u);cx.lineTo(hd[0],hd[1]);cx.stroke();
+    cx.strokeStyle='#7b8a91';cx.lineWidth=.8*u;cx.beginPath();cx.moveTo(hd[0],hd[1]-2*u);cx.lineTo(tip[0],tip[1]);cx.stroke()}
+  cx.strokeStyle='#ffd400';cx.lineWidth=S*.03;cx.lineCap='butt';cx.beginPath();cx.arc(c,c,c-S*.02,-Math.PI/2,-Math.PI/2+6.283*Math.min(1,L.d/L.len));cx.stroke();
+}
+function drawRange(now,c){
+  const D=S*.15,s=st(),live=G.phase==='stage',el=live?(now-s.t0)/1000:0;
+  const g=cx.createLinearGradient(0,0,0,S);g.addColorStop(0,'#dfe9f0');g.addColorStop(.62,'#eef3f6');g.addColorStop(.63,'#fbfdff');g.addColorStop(1,'#e6edf2');cx.fillStyle=g;cx.fillRect(0,0,S,S);
+  cx.fillStyle='#fff';cx.strokeStyle='#c9d3da';cx.lineWidth=2;cx.beginPath();cx.arc(c,c,D*2.1,0,7);cx.fill();cx.stroke();
+  cx.fillStyle='#111';cx.beginPath();cx.arc(c,c,D,0,7);cx.fill();
+  if(s.prone){cx.strokeStyle='#ffffff40';cx.lineWidth=1.5;cx.beginPath();cx.arc(c,c,D*.6,0,7);cx.stroke()}
+  const w=windAt(s,el),fl=Math.min(1,Math.abs(w)/6),dir=Math.sign(w)||1;
+  cx.strokeStyle='#59656c';cx.lineWidth=2;cx.beginPath();cx.moveTo(c-D*2.3,S*.2);cx.lineTo(c-D*2.3,S*.4);cx.stroke();
+  cx.fillStyle='#e8442e';cx.beginPath();const fx=c-D*2.3,fy=S*.2,len=D*(.35+fl*1.1),wav=Math.sin(now/180)*D*.06*(.3+fl);
+  cx.moveTo(fx,fy);cx.quadraticCurveTo(fx+dir*len*.5,fy+wav,fx+dir*len,fy+D*.12+wav*.5);cx.lineTo(fx,fy+D*.42-D*.25*fl);cx.closePath();cx.fill();
+  G.marks.forEach(m=>{const a=Math.max(0,1-(now-m.t)/700);if(a>0){cx.fillStyle=m.hit?`rgba(255,212,0,${a})`:`rgba(232,68,46,${a})`;cx.beginPath();cx.arc(c+m.x,c+m.y,D*.12,0,7);cx.fill()}});
+  let ox=0,oy=0;if(live){const sw=swayAt(s,el,D);ox=sw.x;oy=sw.y}
+  cx.strokeStyle='#0b0f0d';cx.lineWidth=D*.2;cx.beginPath();cx.arc(c+ox,c+oy,D*1.3,0,7);cx.stroke();
+  cx.lineWidth=1;cx.strokeStyle='#ffffff55';cx.beginPath();cx.arc(c+ox,c+oy,D*1.42,0,7);cx.stroke();
+}
+function draw(now){
+  if(!S||!G)return;const c=S/2;cx.clearRect(0,0,S,S);
+  cx.save();cx.beginPath();cx.arc(c,c,c,0,7);cx.clip();
+  if(G.phase==='ski')drawSki(now,c);else drawRange(now,c);
+  const v=cx.createRadialGradient(c,c,c*.72,c,c,c);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(5,20,15,.5)');cx.fillStyle=v;cx.fillRect(0,0,S,S);
+  cx.restore();
+}
+
+/* ---------- HUD ---------- */
+function plate(){const s=G&&G.seg>=0&&G.seg%2===1?st():null;$('plate').innerHTML=[0,1,2,3,4].map(i=>{const sh=s&&s.shots[i];return`<span class="${sh&&sh.hit?'hit':''} ${s&&G.phase==='stage'&&i===s.shots.length?'cur':''}"></span>`}).join('')}
+function elapsed(now){let t=G.ski.reduce((a,b)=>a+b,0)+G.stages[0].time+G.stages[1].time;if(G.phase==='ski')t+=(now-G.leg.t0)/1000;else if(G.phase==='stage'&&st().shots.length<5)t+=(now-st().t0)/1000;return t}
+function hud(now){
+  if(!G||G.phase==='idle'){$('v-stage').textContent='–';$('v-time').textContent='0.0';$('v-hr').textContent='–';$('v-4').textContent='–';$('l-4').textContent='Wind';return}
+  $('v-stage').textContent=G.phase==='done'?'Finish':NAMES[G.seg];$('v-time').textContent=fmt(elapsed(now));
+  $('v-hr').textContent=Math.round(G.hr);$('beat').style.setProperty('--p',(60/G.hr).toFixed(2)+'s');
+  if(G.phase==='ski'){$('l-4').textContent='Speed';$('v-4').textContent=Math.round(G.leg.v*3.6)+' km/h'}
+  else if(G.phase==='stage'){const s=st(),w=windAt(s,(now-s.t0)/1000);$('l-4').textContent='Wind';$('v-4').textContent=(w<0?'← ':'→ ')+Math.abs(w).toFixed(1)+' m/s'}
+}
+function frame(now){if(G&&G.phase!=='idle'&&G.phase!=='done')step(now);hud(now);draw(now);requestAnimationFrame(frame)}
+
+/* ---------- input ---------- */
+cv.addEventListener('pointerdown',e=>{e.preventDefault();if(!G)return;if(G.phase==='ski'){const r=cv.getBoundingClientRect();push(e.clientX-r.left<r.width/2?-1:1)}else fire()});
+$('pl').addEventListener('pointerdown',e=>{e.preventDefault();push(-1)});
+$('pr').addEventListener('pointerdown',e=>{e.preventDefault();push(1)});
+addEventListener('keydown',e=>{if(!G)return;
+  if(G.phase==='ski'&&!e.repeat){if(e.code==='ArrowLeft'||e.code==='KeyA'){e.preventDefault();push(-1)}else if(e.code==='ArrowRight'||e.code==='KeyD'){e.preventDefault();push(1)}}
+  if(G.phase==='stage'&&(e.code==='Space'||e.code==='Enter')){e.preventDefault();fire()}});
+
+/* ---------- screens ---------- */
 const ov=$('ov'),card=$('card');
 function showOv(h){card.innerHTML=h;ov.hidden=false}
 function hideOv(){ov.hidden=true}
-function dots(sh){return sh.map(x=>x.hit?'⚪':'⚫').join('')}
-function summary(r){const miss=r.p.filter(x=>!x).length+r.s.filter(x=>!x).length;return{miss,total:r.range+miss*PEN}}
-function shareText(r,num){const m=summary(r);return`biathlon.ai #${num} · ${fmt(m.total)}\n${t('prone')} ${r.p.map(h=>h?'⚪':'⚫').join('')}\n${t('standing')} ${r.s.map(h=>h?'⚪':'⚫').join('')}\nhttps://biathlon.ai`}
+const row=a=>a.map(h=>h?'⚪':'⚫').join('');
+function summary(r){const miss=r.p.filter(x=>!x).length+r.s.filter(x=>!x).length;return{miss,total:(r.ski||0)+r.range+miss*PEN}}
+function shareText(r,num){return`biathlon.ai #${num} · ${fmt(summary(r).total)}\nProne ${row(r.p)}\nStanding ${row(r.s)}\nhttps://biathlon.ai`}
 function resultHtml(r,num,daily){
   const m=summary(r),sk=store.get('bai:streak');
-  return`<h2>${m.miss?t('misses',m.miss):t('clean')}</h2>
-  <p class="small">${daily?t('daily',num):t('practiceRun')}</p>
-  <div class="dots">${r.p.map(h=>h?'⚪':'⚫').join('')}<br>${r.s.map(h=>h?'⚪':'⚫').join('')}</div>
-  <div class="res"><span>${t('rangeTime')}</span><span>${fmt(r.range)}</span><span>${t('penalty')}</span><span>${m.miss} × ${PEN} s</span><span>${t('total')}</span><span class="tot">${fmt(m.total)}</span></div>
-  ${daily&&sk?`<p class="small">${t('streak')}: ${sk.n}</p>`:''}
-  <div class="row">${daily?`<button class="btn y" id="b-share">${t('share')}</button>`:''}<button class="btn ${daily?'g':'y'}" id="b-prac">${t(daily?'practice':'again')}</button></div>
-  ${daily?`<p class="small" style="margin-top:12px">${t('next')} <b id="cd"></b></p>`:''}`;
+  return`<h2>${m.miss?`Misses: ${m.miss}`:'Clean shooting!'}</h2>
+  <p class="small">${daily?`Today's race #${num}`:'Practice run'}</p>
+  <div class="dots">${row(r.p)}<br>${row(r.s)}</div>
+  <div class="res"><span>Ski time</span><span>${fmt(r.ski||0)}</span><span>Range time</span><span>${fmt(r.range)}</span><span>Penalty loops</span><span>${m.miss} × ${PEN} s</span><span>Total</span><span class="tot">${fmt(m.total)}</span></div>
+  ${daily&&sk?`<p class="small">Day streak: ${sk.n}</p>`:''}
+  <div class="row">${daily?`<button class="btn y" id="b-share">Share result</button>`:''}<button class="btn ${daily?'g':'y'}" id="b-prac">${daily?'Practice':'Practice again'}</button></div>
+  ${daily?`<p class="small" style="margin-top:12px">Next race in <b id="cd"></b></p>`:''}`;
 }
 function bindResult(r,num){
   const sb=$('b-share');if(sb)sb.onclick=async()=>{const txt=shareText(r,num);
     try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({text:txt});return}}catch(e){}
-    try{await navigator.clipboard.writeText(txt);sb.textContent=t('copied')}catch(e){card.insertAdjacentHTML('beforeend',`<textarea style="width:100%;height:90px;margin-top:10px">${txt}</textarea>`)}};
-  $('b-prac').onclick=()=>{G=newGame(false);hideOv();startStage()};
+    try{await navigator.clipboard.writeText(txt);sb.textContent='Copied!'}catch(e){const t=document.createElement('textarea');t.value=txt;t.style.cssText='width:100%;height:90px;margin-top:10px';card.append(t)}};
+  $('b-prac').onclick=()=>start(false);
 }
+function start(daily){G=newGame(daily);hideOv();G.lastT=performance.now();nextSeg()}
 function finish(){
-  const r={p:G.stages[0].shots.map(x=>x.hit),s:G.stages[1].shots.map(x=>x.hit),range:G.stages[0].time+G.stages[1].time},d=G.day;
+  panel.classList.remove('ski');
+  const r={p:G.stages[0].shots.map(x=>x.hit),s:G.stages[1].shots.map(x=>x.hit),ski:G.ski.reduce((a,b)=>a+b,0),range:G.stages[0].time+G.stages[1].time},d=G.day;
   if(G.daily){store.set('bai:daily:'+d.key,r);
-    const sk=store.get('bai:streak'),y=new Date();y.setDate(y.getDate()-1);
-    const yk=`${y.getFullYear()}-${String(y.getMonth()+1).padStart(2,'0')}-${String(y.getDate()).padStart(2,'0')}`;
+    const sk=store.get('bai:streak'),y=new Date();y.setDate(y.getDate()-1);const yk=dkey(y);
     store.set('bai:streak',{last:d.key,n:sk&&sk.last===yk?sk.n+1:(sk&&sk.last===d.key?sk.n:1)})}
-  setTimeout(()=>{showOv(resultHtml(r,d.num,G.daily));bindResult(r,d.num)},500);
+  setTimeout(()=>{showOv(resultHtml(r,d.num,G.daily));bindResult(r,d.num)},400);
 }
 function home(){
-  const d=today(),r=store.get('bai:daily:'+d.key);G=newGame(true);
-  if(r){showOv(`<p class="small">${t('done')}</p>`+resultHtml(r,d.num,true));bindResult(r,d.num);return}
-  showOv(`<h2>${t('daily',d.num)}</h2><p>${t('tapHint')}</p><div class="row"><button class="btn y" id="b-go">${t('play')}</button><button class="btn g" id="b-pr">${t('practice')}</button></div>`);
-  $('b-go').onclick=()=>{G=newGame(true);hideOv();startStage()};
-  $('b-pr').onclick=()=>{G=newGame(false);hideOv();startStage()};
+  const d=today(),r=store.get('bai:daily:'+d.key);G=newGame(true);panel.classList.remove('ski');
+  if(r){showOv(`<p class="small">You've raced today. Practice as much as you like.</p>`+resultHtml(r,d.num,true));bindResult(r,d.num);return}
+  showOv(`<h2>Today's race #${d.num}</h2><p>Ski, shoot prone, ski, shoot standing, ski to the finish. Alternate Left and Right to ski. Tap the sight to shoot.</p><div class="row"><button class="btn y" id="b-go">Start race</button><button class="btn g" id="b-pr">Practice</button></div>`);
+  $('b-go').onclick=()=>start(true);$('b-pr').onclick=()=>start(false);
 }
 setInterval(()=>{const el=$('cd');if(!el)return;const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);const s=Math.max(0,(m-n)/1000|0);
   el.textContent=[s/3600|0,(s/60|0)%60,s%60].map(v=>String(v).padStart(2,'0')).join(':');if(s===0)home()},1000);
+$('snd').onclick=()=>{sound=!sound;store.set('bai:snd',sound);$('snd').textContent=`Sound: ${sound?'on':'off'}`;$('snd').setAttribute('aria-pressed',sound)};
+$('snd').textContent=`Sound: ${sound?'on':'off'}`;
 
-/* ---------- language ---------- */
-function applyLang(){
-  document.documentElement.lang=lang;$('lang').value=lang;
-  for(const k of['h1','tag','howTitle','how1','how2','how3','score','aboutTitle','about','disc'])$(k).textContent=t(k);
-  $('l-stage').textContent=t('stage');$('l-time').textContent=t('time');$('l-hr').textContent=t('hr');$('l-wind').textContent=t('wind');
-  $('hint').textContent=t('tapHint');$('snd').textContent=`${t('sound')}: ${t(sound?'on':'off')}`;$('snd').setAttribute('aria-pressed',sound);
-}
-$('lang').onchange=e=>{lang=e.target.value;store.set('bai:lang',lang);applyLang();if(!G||G.phase==='idle'||G.phase==='done')home()};
-$('snd').onclick=()=>{sound=!sound;store.set('bai:snd',sound);applyLang()};
-
-applyLang();size();plate();home();requestAnimationFrame(frame);
+size();home();plate();requestAnimationFrame(frame);
 }
 </script>
 </body>
