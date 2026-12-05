@@ -22,7 +22,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;letter-spacing:.01em;line-height:1.1;text-wrap:balance}
 a{color:inherit}
-.top{display:flex;align-items:center;gap:8px;padding:14px max(4vw,16px);max-width:1100px;margin:auto}
+.top{display:flex;align-items:center;gap:10px;padding:14px max(4vw,16px);max-width:1100px;margin:auto}
 .logo{font:800 26px/1 "Barlow Condensed",sans-serif;display:flex;align-items:center;gap:8px;text-decoration:none}
 .logo i{width:22px;height:22px;border-radius:50%;background:#111;box-shadow:0 0 0 4px var(--snow),0 0 0 5px var(--line)}
 .top .sp{flex:1}
@@ -34,30 +34,76 @@ article{max-width:720px;margin:auto;padding:0 max(4vw,16px) 24px}
 article h1{font-size:clamp(34px,6vw,52px);margin:6px 0 10px}
 .answer{font-size:19px;background:var(--card);border-left:4px solid var(--bib);border-radius:12px;padding:14px 18px;margin:0 0 26px}
 article h2{font-size:30px;margin:34px 0 8px}
+article h3{font-size:22px;margin:22px 0 4px}
 article p,article li{margin:0 0 12px}
 article ul,article ol{padding-left:1.2em}
 .tbl{overflow-x:auto;margin:0 0 14px}
 table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;font-size:15px}
 th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-weight:600;color:var(--mut);font-size:14px}
+dl dt{font-weight:600;margin-top:12px}dl dd{margin:2px 0 0}
 figure{margin:8px 0 18px}
 figcaption{font-size:14px;color:var(--mut);margin-top:6px}
 .cta{background:var(--pine);color:#fff;border-radius:18px;padding:clamp(18px,3vw,28px);margin:34px 0 10px}
 .cta h2{margin:0 0 6px;color:var(--bib)}
 .cta p{margin:0 0 14px;opacity:.92}
 .cta a{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:12px;background:var(--bib);color:#111;font:800 20px/1 "Barlow Condensed",sans-serif;text-decoration:none}
+.related{margin-top:26px}.related ul{columns:2;column-gap:24px}@media(max-width:560px){.related ul{columns:1}}
 .src{font-size:14px;color:var(--mut);margin-top:24px}
-footer{border-top:1px solid var(--line);padding:18px max(4vw,16px);text-align:center;font-size:14px;color:var(--mut);margin-top:24px}
-.learn{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;margin-bottom:10px;font-weight:600}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top .menu-btn{display:inline-flex;flex-direction:column;justify-content:center;align-items:stretch;gap:4px;width:44px;height:44px;padding:0 11px;border:1px solid var(--line);border-radius:10px;background:transparent;cursor:pointer}
+.top .menu-btn span{display:block;width:20px;height:2px;border-radius:2px;background:var(--ink)}
+.top .menu-btn:focus-visible,.menu a:focus-visible,.menu-close:focus-visible{outline:3px solid var(--bib);outline-offset:2px}
+.menu-scrim{position:fixed;inset:0;background:#0008;opacity:0;visibility:hidden;transition:opacity .2s;z-index:40}
+.menu{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);background:var(--bg);border-right:1px solid var(--line);overflow-y:auto;padding:14px 18px 28px;transform:translateX(-100%);visibility:hidden;transition:transform .2s,visibility .2s;z-index:41;font:16px/1.4 Barlow,system-ui,sans-serif}
+.menu.open{transform:none;visibility:visible}.menu-scrim.open{opacity:1;visibility:visible}
+.menu-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.menu-head b{font:800 24px/1 "Barlow Condensed",sans-serif}
+.menu-close{width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font-size:22px;cursor:pointer}
+.menu h2{font:600 13px/1 Barlow,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:18px 0 6px}
+.menu ul{list-style:none;margin:0;padding:0}
+.menu a{display:block;padding:8px 10px;margin:0 -10px;border-radius:8px;text-decoration:none;color:var(--ink)}
+.menu a:hover{background:color-mix(in srgb,var(--bib) 18%,transparent)}
+.menu a[aria-current=page]{font-weight:600;box-shadow:inset 3px 0 0 var(--bib)}
+.top .logo i{flex:none}
+@media(max-width:430px){.top{gap:8px}.top .logo{font-size:22px}.top .play{padding:0 10px;font-size:16px}}
+footer{border-top:1px solid var(--line);padding:18px max(4vw,16px);text-align:center;font-size:14px;color:var(--mut)}
+.learn{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;margin:0 auto 10px;max-width:900px;font-weight:600}
 </style>
 </head>
 <body>
 <header class="top">
+  <button class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><span></span><span></span><span></span></button>
   <a class="logo" href="/"><i aria-hidden="true"></i>biathlon.ai</a>
   <span class="sp"></span>
   <a class="play" href="/">Play today's race</a>
 </header>
+<div class="menu-scrim" id="menu-scrim"></div>
+<nav class="menu" id="site-menu" aria-label="Site menu" aria-hidden="true">
+<div class="menu-head"><b>biathlon.ai</b><button class="menu-close" aria-label="Close menu">×</button></div>
+<h2>Play</h2><ul>
+<li><a href="/">Today's race</a></li>
+</ul>
+<h2>Season</h2><ul>
+<li><a href="/schedule/">Race schedule 2026/27</a></li>
+<li><a href="/le-grand-bornand/">Le Grand-Bornand 2026</a></li>
+</ul>
+<h2>Learn biathlon</h2><ul>
+<li><a href="/biathlon-rules/">Rules for beginners</a></li>
+<li><a href="/race-formats/">Race formats</a></li>
+<li><a href="/penalty-loop/" aria-current="page">The penalty loop</a></li>
+<li><a href="/biathlon-shooting/">Shooting and targets</a></li>
+<li><a href="/biathlon-rifle/">The biathlon rifle</a></li>
+<li><a href="/biathlon-relay/">Relays explained</a></li>
+<li><a href="/biathlon-bibs/">Bib colours and armbands</a></li>
+<li><a href="/why-biathletes-drool/">Why biathletes drool</a></li>
+<li><a href="/biathlon-army/">Why so many are soldiers</a></li>
+<li><a href="/biathlon-glossary/">Glossary</a></li>
+</ul>
+<h2>For teachers and parents</h2><ul>
+<li><a href="/biathlon-games-for-kids/">Biathlon games for kids</a></li>
+</ul>
+</nav>
 <article>
 <p class="crumb"><a href="/">biathlon.ai</a> › The biathlon penalty loop explained</p>
 <h1>The biathlon penalty loop explained</h1>
@@ -101,9 +147,16 @@ footer{border-top:1px solid var(--line);padding:18px max(4vw,16px);text-align:ce
   <p>In the biathlon.ai daily race, every miss adds 20 seconds, about the cost of one real penalty loop. Can you shoot clean?</p>
   <a href="/">Play today's race</a>
 </section>
+<section class="related"><h2>Keep reading</h2><ul><li><a href="/biathlon-rules/">Biathlon rules for beginners</a></li><li><a href="/biathlon-shooting/">Biathlon shooting: distance and target size</a></li><li><a href="/race-formats/">Biathlon race formats: why do they start at different times?</a></li><li><a href="/biathlon-relay/">Biathlon relays explained</a></li></ul></section>
 <p class="src">Sources: <a href="https://www.biathlonworld.com/discover-biathlon/how-it-works/rules-overview">IBU rules overview</a>, <a href="https://www.biathlonworld.com/discover-biathlon/how-it-works/competition-formats">IBU competition formats</a>. Checked 5 December 2026. Rules can change, so the <a href="https://www.biathlonworld.com/discover-biathlon/how-it-works/rules-overview">IBU rules overview</a> has the final word.</p>
 </article>
-<footer><nav class="learn" aria-label="Learn biathlon"><a href="/biathlon-rules/">Biathlon rules</a><a href="/penalty-loop/">Penalty loop</a><a href="/biathlon-shooting/">Shooting and targets</a><a href="/schedule/">Race schedule</a></nav>© 2026 biathlon.ai · Fan-made. Not affiliated with the IBU. · <a href="mailto:hello@webulous.ch">hello@webulous.ch</a> · No cookies. Anonymous visit stats by <a href="https://www.goatcounter.com">GoatCounter</a>.</footer>
+<footer><nav class="learn" aria-label="All pages"><a href="/schedule/">Race schedule 2026/27</a><a href="/le-grand-bornand/">Le Grand-Bornand 2026</a><a href="/biathlon-rules/">Rules for beginners</a><a href="/race-formats/">Race formats</a><a href="/penalty-loop/">The penalty loop</a><a href="/biathlon-shooting/">Shooting and targets</a><a href="/biathlon-rifle/">The biathlon rifle</a><a href="/biathlon-relay/">Relays explained</a><a href="/biathlon-bibs/">Bib colours and armbands</a><a href="/why-biathletes-drool/">Why biathletes drool</a><a href="/biathlon-army/">Why so many are soldiers</a><a href="/biathlon-glossary/">Glossary</a><a href="/biathlon-games-for-kids/">Biathlon games for kids</a></nav>© 2026 biathlon.ai · Fan-made. Not affiliated with the IBU. · Contact: <a href="mailto:hello@webulous.ch">hello@webulous.ch</a> · No cookies. Anonymous visit stats by <a href="https://www.goatcounter.com">GoatCounter</a>.</footer>
+<script>
+(()=>{const b=document.getElementById('menu-btn'),m=document.getElementById('site-menu'),s=document.getElementById('menu-scrim'),c=m.querySelector('.menu-close');
+const set=o=>{m.classList.toggle('open',o);s.classList.toggle('open',o);b.setAttribute('aria-expanded',o);m.setAttribute('aria-hidden',!o);if(o)c.focus();else b.focus()};
+b.addEventListener('click',()=>set(!m.classList.contains('open')));s.addEventListener('click',()=>set(false));c.addEventListener('click',()=>set(false));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&m.classList.contains('open')){e.stopPropagation();set(false)}},true);})();
+</script>
 <script data-goatcounter="https://biathlon.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
