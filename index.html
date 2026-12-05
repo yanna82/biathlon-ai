@@ -49,6 +49,44 @@ a{color:inherit}
   <nav><a href="/schedule/">Race schedule</a></nav>
   <button id="snd" aria-pressed="true">Sound: on</button>
 </header>
+<style>
+.nextbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:1100px;margin:0 auto 6px;padding:10px 14px;border:1px solid var(--line);border-left:4px solid var(--bib);border-radius:12px;text-decoration:none;width:calc(100% - 2*max(4vw,16px))}
+.nextbar[hidden]{display:none}
+.nextbar small{font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:12px;color:var(--mut)}
+.nextbar b{font:800 19px/1.1 "Barlow Condensed",sans-serif}
+.nextbar span{color:var(--mut);font-size:14px}
+.nextbar em{margin-left:auto;font-style:normal;font-weight:600;font-size:14px;white-space:nowrap}
+.nextbar:hover em,.nextbar:focus-visible em{text-decoration:underline}
+.nextbar:focus-visible{outline:3px solid var(--bib);outline-offset:2px}
+</style>
+<a class="nextbar" id="nextbar" href="/schedule/" hidden></a>
+<script>
+{
+const E=[
+ ['2026-11-26','2026-11-29','Kontiolahti','Finland'],
+ ['2026-12-04','2026-12-06','Hochfilzen','Austria'],
+ ['2026-12-10','2026-12-13','Le Grand-Bornand','France'],
+ ['2027-01-02','2027-01-03','Pokljuka','Slovenia'],
+ ['2027-01-06','2027-01-10','Ruhpolding','Germany'],
+ ['2027-01-14','2027-01-17','Antholz-Anterselva','Italy'],
+ ['2027-01-21','2027-01-24','Nové Město na Moravě','Czechia'],
+ ['2027-02-10','2027-02-21','Otepää World Championships','Estonia'],
+ ['2027-03-04','2027-03-07','Oberhof','Germany'],
+ ['2027-03-11','2027-03-14','Östersund','Sweden'],
+ ['2027-03-18','2027-03-21','Oslo Holmenkollen','Norway']
+];
+const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const p=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const range=(a,b)=>{const x=p(a),y=p(b);return x.getMonth()===y.getMonth()?`${x.getDate()}–${y.getDate()} ${M[y.getMonth()]}`:`${x.getDate()} ${M[x.getMonth()]}–${y.getDate()} ${M[y.getMonth()]}`};
+const t=new Date();t.setHours(0,0,0,0);
+let e=E.find(e=>p(e[0])<=t&&t<=p(e[1])),now=!!e;
+if(!e)e=E.find(e=>p(e[0])>t);
+if(e){const d=Math.round((p(e[0])-t)/864e5);
+const bar=document.getElementById('nextbar');
+bar.innerHTML=`<small>${now?'Racing now':d===1?'Next race tomorrow':`Next race in ${d} days`}</small><b>${e[2]}, ${e[3]}</b><span>${range(e[0],e[1])}</span><em>Full schedule →</em>`;
+bar.hidden=false}
+}
+</script>
 <section class="intro">
   <h1>Daily biathlon game: ski, then shoot</h1>
   <p>Push hard on the skis and your pulse climbs. Shoot calm and you lose time. Same wind for everyone, one race a day.</p>
