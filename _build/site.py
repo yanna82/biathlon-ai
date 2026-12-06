@@ -136,6 +136,8 @@ def build_page(p):
 <title>{p['title']}</title>
 <meta name="description" content="{p['desc']}">
 <link rel="canonical" href="{url}">
+<link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
