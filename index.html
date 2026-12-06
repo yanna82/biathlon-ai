@@ -168,6 +168,8 @@ bar.hidden=false}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:12px;border:0;cursor:pointer;font:800 20px/1 "Barlow Condensed",sans-serif;letter-spacing:.02em}
 .btn.y{background:var(--bib);color:#111}
 .btn.g{background:#ffffff1f;color:#fff;border:1px solid #ffffff40}
+.skip{margin-top:14px;min-height:44px;padding:0 10px;background:none;border:0;color:#fff;opacity:.85;font:600 15px/1.2 Barlow,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.skip:hover{opacity:1}.skip:focus-visible{outline:3px solid var(--bib);outline-offset:2px;border-radius:6px}
 .btn:focus-visible,.top button:focus-visible,.top a:focus-visible,.poles button:focus-visible{outline:3px solid var(--bib);outline-offset:2px}
 .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
 .res{display:grid;grid-template-columns:auto auto;gap:4px 18px;justify-content:center;text-align:left;margin:12px 0;font-size:17px}
@@ -214,6 +216,7 @@ footer{border-top:1px solid var(--line);padding:18px max(4vw,16px);text-align:ce
       <li><b>Shoot prone.</b> Five targets. Your sight sways with your pulse and breathing. Tap or press Space when the ring sits on the black target.</li>
       <li><b>Watch the wind flag.</b> The shot drifts with the wind, so aim a little upwind.</li>
       <li><b>Ski again, shoot standing, ski to the finish.</b> Standing sways more, but the target is bigger.</li>
+      <li><b>Short on time?</b> Choose "Shooting only" to skip the skiing. It does not count as today's race.</li>
     </ol>
     <p style="margin-top:12px">Your total is ski time plus range time plus 20 seconds for every miss, like a real <a href="/penalty-loop/">penalty loop</a>. Waiting at the range lowers your pulse but costs time.</p>
   </div>
@@ -252,7 +255,7 @@ footer{border-top:1px solid var(--line);padding:18px max(4vw,16px);text-align:ce
 
 <script>
 {
-const PEN=20, LAUNCH=Date.UTC(2026,11,4), LEG=[30,35,25], NAMES=['Ski','Prone','Ski','Standing','Ski'];
+const PEN=20, TGT=.72, PRONE=.42, LAUNCH=Date.UTC(2026,11,4), LEG=[30,35,25], NAMES=['Ski','Prone','Ski','Standing','Ski'];
 const $=id=>document.getElementById(id);
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let sound=store.get('bai:snd')!==false;
@@ -276,22 +279,23 @@ let S=0;function size(){const r=cv.getBoundingClientRect(),dpr=Math.min(2,window
 const ro=new ResizeObserver(()=>{size();draw(performance.now())});ro.observe(cv);
 
 let G=null;
-function newGame(daily){
+function newGame(daily,shootOnly){
   const d=today(),R=rng(daily?d.seed:Math.floor(Math.random()*1e9));
   const mk=pr=>({prone:pr,w:(R()*2-1)*(pr?4.5:5.5),gp:R()*6.28,ph:[R()*6.28,R()*6.28,R()*6.28,R()*6.28],fr:[.35+R()*.25,.7+R()*.3,.4+R()*.25,.8+R()*.3],rest:pr?100:110,hr0:150,shots:[],t0:0,time:0});
-  return{daily,day:d,stages:[mk(true),mk(false)],seg:-1,phase:'idle',hr:92,last:0,marks:[],ski:[0,0,0],leg:null,lastT:0};
+  return{daily:daily&&!shootOnly,shootOnly:!!shootOnly,day:d,stages:[mk(true),mk(false)],seg:-1,phase:'idle',hr:92,last:0,marks:[],ski:[0,0,0],leg:null,lastT:0};
 }
 const st=()=>G.stages[G.seg<=1?0:1];
 function hrAt(s,el){return s.rest+(s.hr0-s.rest)*Math.exp(-el/6.5)}
 function windAt(s,el){return s.w+Math.sin(el*.6+s.gp)*.7}
 function swayAt(s,el,D){
-  const hr=hrAt(s,el),f=(hr-60)/100,amp=D*(s.prone?.9:1.4)*f,p=s.ph,q=s.fr,T=2*Math.PI,beat=Math.sin(el*T*hr/60)*D*.05;
+  const hr=hrAt(s,el),f=(hr-60)/100,amp=D*(s.prone?1.1:2.1)*f,p=s.ph,q=s.fr,T=2*Math.PI,beat=Math.sin(el*T*hr/60)*D*.05;
   return{x:amp*(.62*Math.sin(T*q[0]*el+p[0])+.38*Math.sin(T*q[1]*el+p[1])),y:amp*(.5*Math.sin(T*q[2]*el+p[2])+.25*Math.sin(T*q[3]*el+p[3]))+D*.35*f*Math.sin(T*.25*el)+beat,hr};
 }
 
 /* ---------- segments ---------- */
 function nextSeg(){
   G.seg++;const now=performance.now();
+  if(G.shootOnly&&G.seg%2===0){if(G.seg>=4){G.phase='done';finish();return}G.seg++;G.hr=G.seg===1?150:158}
   if(G.seg>4){G.phase='done';finish();return}
   if(G.seg%2===0){G.phase='ski';G.leg={i:G.seg/2,len:LEG[G.seg/2],d:0,v:0,side:0,t0:now,pushT:0};panel.classList.add('ski')}
   else{const s=st();s.hr0=G.hr;s.t0=now;G.phase='stage';G.last=0;panel.classList.remove('ski')}
@@ -313,7 +317,7 @@ function fire(){
   if(!G||G.phase!=='stage')return;const now=performance.now();if(now-G.last<420)return;G.last=now;
   const s=st(),el=(now-s.t0)/1000,D=S*.15,sw=swayAt(s,el,D);
   const gx=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283*v)};
-  const x=sw.x+windAt(s,el)*.1*D+gx()*.06*D,y=sw.y+gx()*.06*D,hit=Math.hypot(x,y)<=(s.prone?.6:1)*D;
+  const x=sw.x+windAt(s,el)*.13*D+gx()*.14*D,y=sw.y+gx()*.14*D,hit=Math.hypot(x,y)<=(s.prone?PRONE:TGT)*D;
   s.shots.push({hit});G.marks.push({x,y,hit,t:now});tone(hit?'hit':'miss');plate();
   if(s.shots.length===5){s.time=el;G.hr=hrAt(s,el);setTimeout(nextSeg,450)}
 }
@@ -344,8 +348,8 @@ function drawRange(now,c){
   const D=S*.15,s=st(),live=G.phase==='stage',el=live?(now-s.t0)/1000:0;
   const g=cx.createLinearGradient(0,0,0,S);g.addColorStop(0,'#dfe9f0');g.addColorStop(.62,'#eef3f6');g.addColorStop(.63,'#fbfdff');g.addColorStop(1,'#e6edf2');cx.fillStyle=g;cx.fillRect(0,0,S,S);
   cx.fillStyle='#fff';cx.strokeStyle='#c9d3da';cx.lineWidth=2;cx.beginPath();cx.arc(c,c,D*2.1,0,7);cx.fill();cx.stroke();
-  cx.fillStyle='#111';cx.beginPath();cx.arc(c,c,D,0,7);cx.fill();
-  if(s.prone){cx.strokeStyle='#ffffff40';cx.lineWidth=1.5;cx.beginPath();cx.arc(c,c,D*.6,0,7);cx.stroke()}
+  cx.fillStyle='#111';cx.beginPath();cx.arc(c,c,D*TGT,0,7);cx.fill();
+  if(s.prone){cx.strokeStyle='#ffffff55';cx.lineWidth=1.5;cx.beginPath();cx.arc(c,c,D*PRONE,0,7);cx.stroke()}
   const w=windAt(s,el),fl=Math.min(1,Math.abs(w)/6),dir=Math.sign(w)||1;
   cx.strokeStyle='#59656c';cx.lineWidth=2;cx.beginPath();cx.moveTo(c-D*2.3,S*.2);cx.lineTo(c-D*2.3,S*.4);cx.stroke();
   cx.fillStyle='#e8442e';cx.beginPath();const fx=c-D*2.3,fy=S*.2,len=D*(.35+fl*1.1),wav=Math.sin(now/180)*D*.06*(.3+fl);
@@ -389,27 +393,29 @@ function showOv(h){card.innerHTML=h;ov.hidden=false}
 function hideOv(){ov.hidden=true}
 const row=a=>a.map(h=>h?'⚪':'⚫').join('');
 function summary(r){const miss=r.p.filter(x=>!x).length+r.s.filter(x=>!x).length;return{miss,total:(r.ski||0)+r.range+miss*PEN}}
-function shareText(r,num){return`biathlon.ai #${num} · ${fmt(summary(r).total)}\nProne ${row(r.p)}\nStanding ${row(r.s)}\nhttps://biathlon.ai`}
+function shareText(r,num){return`biathlon.ai ${r.mode==='shoot'?'shooting only':'#'+num} · ${fmt(summary(r).total)}\nProne ${row(r.p)}\nStanding ${row(r.s)}\nhttps://biathlon.ai`}
 function resultHtml(r,num,daily){
   const m=summary(r),sk=store.get('bai:streak');
   return`<h2>${m.miss?`Misses: ${m.miss}`:'Clean shooting!'}</h2>
-  <p class="small">${daily?`Today's race #${num}`:'Practice run'}</p>
+  <p class="small">${r.mode==='shoot'?'Shooting only':daily?`Today's race #${num}`:'Practice run'}</p>
   <div class="dots">${row(r.p)}<br>${row(r.s)}</div>
-  <div class="res"><span>Ski time</span><span>${fmt(r.ski||0)}</span><span>Range time</span><span>${fmt(r.range)}</span><span>Penalty loops</span><span>${m.miss} × ${PEN} s</span><span>Total</span><span class="tot">${fmt(m.total)}</span></div>
+  <div class="res">${r.mode==='shoot'?'':`<span>Ski time</span><span>${fmt(r.ski||0)}</span>`}<span>Range time</span><span>${fmt(r.range)}</span><span>Penalty loops</span><span>${m.miss} × ${PEN} s</span><span>Total</span><span class="tot">${fmt(m.total)}</span></div>
   ${daily&&sk?`<p class="small">Day streak: ${sk.n}</p>`:''}
-  <div class="row">${daily?`<button class="btn y" id="b-share">Share result</button>`:''}<button class="btn ${daily?'g':'y'}" id="b-prac">${daily?'Practice':'Practice again'}</button></div>
+  <div class="row">${daily||r.mode==='shoot'?`<button class="btn y" id="b-share">Share result</button>`:''}${r.mode==='shoot'?`<button class="btn g" id="b-so2">Shoot again</button>`:`<button class="btn ${daily?'g':'y'}" id="b-prac">${daily?'Practice':'Practice again'}</button>`}</div>
+  ${r.mode==='shoot'?'':`<button class="skip" id="b-so">Skip the skiing: shooting only</button>`}
   ${daily?`<p class="small" style="margin-top:12px">Next race in <b id="cd"></b></p>`:''}`;
 }
 function bindResult(r,num){
   const sb=$('b-share');if(sb)sb.onclick=async()=>{const txt=shareText(r,num);
     try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({text:txt});return}}catch(e){}
     try{await navigator.clipboard.writeText(txt);sb.textContent='Copied!'}catch(e){const t=document.createElement('textarea');t.value=txt;t.style.cssText='width:100%;height:90px;margin-top:10px';card.append(t)}};
-  $('b-prac').onclick=()=>start(false);
+  const bp=$('b-prac');if(bp)bp.onclick=()=>start(false);
+  const so=$('b-so')||$('b-so2');if(so)so.onclick=()=>start(false,true);
 }
-function start(daily){G=newGame(daily);hideOv();G.lastT=performance.now();nextSeg()}
+function start(daily,shootOnly){G=newGame(daily,shootOnly);hideOv();G.lastT=performance.now();nextSeg()}
 function finish(){
   panel.classList.remove('ski');
-  const r={p:G.stages[0].shots.map(x=>x.hit),s:G.stages[1].shots.map(x=>x.hit),ski:G.ski.reduce((a,b)=>a+b,0),range:G.stages[0].time+G.stages[1].time},d=G.day;
+  const r={p:G.stages[0].shots.map(x=>x.hit),s:G.stages[1].shots.map(x=>x.hit),ski:G.ski.reduce((a,b)=>a+b,0),range:G.stages[0].time+G.stages[1].time,mode:G.shootOnly?'shoot':'race'},d=G.day;
   if(G.daily){store.set('bai:daily:'+d.key,r);
     const sk=store.get('bai:streak'),y=new Date();y.setDate(y.getDate()-1);const yk=dkey(y);
     store.set('bai:streak',{last:d.key,n:sk&&sk.last===yk?sk.n+1:(sk&&sk.last===d.key?sk.n:1)})}
@@ -418,8 +424,8 @@ function finish(){
 function home(){
   const d=today(),r=store.get('bai:daily:'+d.key);G=newGame(true);panel.classList.remove('ski');
   if(r){showOv(`<p class="small">You've raced today. Practice as much as you like.</p>`+resultHtml(r,d.num,true));bindResult(r,d.num);return}
-  showOv(`<h2>Today's race #${d.num}</h2><p>Ski, shoot prone, ski, shoot standing, ski to the finish. Alternate Left and Right to ski. Tap the sight to shoot.</p><div class="row"><button class="btn y" id="b-go">Start race</button><button class="btn g" id="b-pr">Practice</button></div>`);
-  $('b-go').onclick=()=>start(true);$('b-pr').onclick=()=>start(false);
+  showOv(`<h2>Today's race #${d.num}</h2><p>Ski, shoot prone, ski, shoot standing, ski to the finish. Alternate Left and Right to ski. Tap the sight to shoot.</p><div class="row"><button class="btn y" id="b-go">Start race</button><button class="btn g" id="b-pr">Practice</button></div><button class="skip" id="b-so">Skip the skiing: shooting only</button>`);
+  $('b-go').onclick=()=>start(true);$('b-pr').onclick=()=>start(false);$('b-so').onclick=()=>start(false,true);
 }
 setInterval(()=>{const el=$('cd');if(!el)return;const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);const s=Math.max(0,(m-n)/1000|0);
   el.textContent=[s/3600|0,(s/60|0)%60,s%60].map(v=>String(v).padStart(2,'0')).join(':');if(s===0)home()},1000);
