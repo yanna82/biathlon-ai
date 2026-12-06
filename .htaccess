@@ -1,0 +1,3 @@
+# Keep the page builder private when served by Apache/LiteSpeed (Hostinger)
+RedirectMatch 404 ^/_build(/|$)
+RedirectMatch 404 ^/\.git(/|$)
